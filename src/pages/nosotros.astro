@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CabeceraPagina from '@/components/layout/CabeceraPagina.astro';
+import Diferenciales from '@/components/secciones/Diferenciales.astro';
+import CtaFinal from '@/components/secciones/CtaFinal.astro';
+import Seccion from '@/components/ui/Seccion.astro';
+import EncabezadoSeccion from '@/components/ui/EncabezadoSeccion.astro';
+import Logo from '@/components/brand/Logo.astro';
+import { ruta } from '@/i18n';
+---
+
+<BaseLayout
+  titulo="Nosotros"
+  descripcion="VELATRIX transforma procesos en soluciones inteligentes con servicios tecnológicos a medida y productos SaaS propios."
+>
+  <CabeceraPagina
+    eyebrow="Nosotros"
+    titulo="Transformamos procesos en soluciones inteligentes"
+    bajada="Somos una empresa de tecnología que combina servicios a medida con el desarrollo de productos digitales propios."
+    migas={[{ texto: 'Inicio', href: ruta('inicio') }]}
+  />
+
+  <Seccion>
+    <div class="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div class="prosa space-y-5 text-lg" data-revelar>
+        <p>
+          En VELATRIX creemos que la tecnología tiene sentido cuando resuelve problemas reales. Por eso empezamos cada
+          proyecto entendiendo cómo trabaja tu organización y qué resultado necesita.
+        </p>
+        <p>
+          Ayudamos a empresas y profesionales a <strong>automatizar procesos</strong>, aplicar
+          <strong>inteligencia artificial</strong>, <strong>desarrollar software</strong> e
+          <strong>integrar sus sistemas</strong>. Y llevamos esa experiencia a nuestros propios
+          <strong>productos SaaS</strong>.
+        </p>
+      </div>
+      <div
+        class="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[20px] border border-line-strong bg-surface/40"
+        data-revelar
+      >
+        <div class="grilla-fondo absolute inset-0" aria-hidden="true"></div>
+        <div class="absolute h-56 w-56 rounded-full bg-accent/15 blur-[90px]" aria-hidden="true"></div>
+        <Logo variante="isotipo" class="relative h-32 w-auto sm:h-40" />
+      </div>
+    </div>
+  </Seccion>
+
+  <Seccion>
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="rounded-(--radius-card) border border-line bg-surface/30 p-8" data-revelar>
+        <p class="eyebrow">Misión</p>
+        <p class="mt-4 font-display text-2xl leading-snug text-ink">
+          Transformar procesos en soluciones inteligentes que impulsen el crecimiento de nuestros clientes.
+        </p>
+      </div>
+      <div class="rounded-(--radius-card) border border-line bg-surface/30 p-8" data-revelar style="--retraso:100ms">
+        <p class="eyebrow">Visión</p>
+        <p class="mt-4 font-display text-2xl leading-snug text-ink">
+          Ser un aliado tecnológico de referencia, con productos propios que simplifiquen el trabajo de empresas y profesionales.
+        </p>
+      </div>
+    </div>
+  </Seccion>
+
+  <Seccion>
+    <div class="grid gap-14 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <EncabezadoSeccion eyebrow="Qué nos distingue" titulo="Cómo pensamos la tecnología" />
+      <Diferenciales />
+    </div>
+  </Seccion>
+
+  <CtaFinal titulo="Construyamos algo" resaltado="juntos." ctaTexto="Contactanos" />
+</BaseLayout>

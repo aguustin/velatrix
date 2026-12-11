@@ -1,0 +1,85 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/secciones/Hero.astro';
+import LineasNegocio from '@/components/secciones/LineasNegocio.astro';
+import ServiciosGrid from '@/components/secciones/ServiciosGrid.astro';
+import ProductosShowcase from '@/components/secciones/ProductosShowcase.astro';
+import Proceso from '@/components/secciones/Proceso.astro';
+import Diferenciales from '@/components/secciones/Diferenciales.astro';
+import CasosGrid from '@/components/secciones/CasosGrid.astro';
+import CtaFinal from '@/components/secciones/CtaFinal.astro';
+import Seccion from '@/components/ui/Seccion.astro';
+import EncabezadoSeccion from '@/components/ui/EncabezadoSeccion.astro';
+import Boton from '@/components/ui/Boton.astro';
+import { ruta } from '@/i18n';
+import { getCasos, getServicios } from '@/lib/contenido/consultas';
+import { getProductosParaHome } from '@/lib/productos/consultas';
+
+const servicios = await getServicios('es');
+const { productos, total } = await getProductosParaHome('es');
+const casos = await getCasos('es');
+---
+
+<BaseLayout>
+  <Hero servicios={servicios} />
+
+  <LineasNegocio />
+
+  <Seccion id="servicios">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <EncabezadoSeccion
+        eyebrow="Servicios"
+        titulo="Soluciones tecnológicas a medida"
+        bajada="Acompañamos cada etapa, desde la idea hasta la operación, con un equipo que entiende de negocio y de tecnología."
+      />
+      <Boton href={ruta('servicios')} variante="secundario" icono="arrow-right" class="self-start lg:self-auto">
+        Todos los servicios
+      </Boton>
+    </div>
+    <div class="mt-14">
+      <ServiciosGrid servicios={servicios} />
+    </div>
+  </Seccion>
+
+  <ProductosShowcase productos={productos} total={total} />
+
+  <Seccion id="como-trabajamos">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <EncabezadoSeccion
+        eyebrow="Cómo trabajamos"
+        titulo="Un proceso claro, de principio a fin"
+        bajada="Cuatro etapas para pasar del problema a una solución que funciona y sigue mejorando."
+      />
+      <Boton href={ruta('comoTrabajamos')} variante="secundario" icono="arrow-right" class="self-start lg:self-auto">
+        Conocer el proceso
+      </Boton>
+    </div>
+    <div class="mt-16">
+      <Proceso />
+    </div>
+  </Seccion>
+
+  <Seccion id="por-que">
+    <div class="grid gap-14 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <EncabezadoSeccion
+        eyebrow="Por qué VELATRIX"
+        titulo="Innovación con los pies en la tierra"
+        bajada="Combinamos capacidad técnica, mirada de negocio y la experiencia de construir nuestros propios productos."
+      />
+      <Diferenciales />
+    </div>
+  </Seccion>
+
+  {
+    casos.length > 0 && (
+      <Seccion id="casos">
+        <EncabezadoSeccion eyebrow="Casos de éxito" titulo="Proyectos que ya generan resultados" />
+        <div class="mt-14">
+          <CasosGrid casos={casos.slice(0, 3)} />
+        </div>
+      </Seccion>
+    )
+  }
+
+  <CtaFinal />
+</BaseLayout>

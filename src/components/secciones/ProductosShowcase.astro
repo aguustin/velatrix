@@ -1,0 +1,52 @@
+---
+import CurvaLuz from '@/components/brand/CurvaLuz.astro';
+import Boton from '@/components/ui/Boton.astro';
+import EncabezadoSeccion from '@/components/ui/EncabezadoSeccion.astro';
+import CatalogoVacio from '@/components/productos/CatalogoVacio.astro';
+import ProductoCard from '@/components/productos/ProductoCard.astro';
+import { ruta } from '@/i18n';
+import type { Producto } from '@/lib/productos/consultas';
+
+interface Props {
+  productos: Producto[];
+  total: number;
+}
+const { productos, total } = Astro.props;
+---
+
+<section id="productos" class="relative isolate overflow-hidden border-t border-line bg-surface/30 py-20 sm:py-28 lg:py-32">
+  <div class="absolute inset-0 -z-10" aria-hidden="true">
+    <CurvaLuz esquina="superior-derecha" class="opacity-60" />
+    <div class="absolute bottom-0 left-1/4 h-72 w-[40rem] rounded-full bg-accent/[0.05] blur-[100px]"></div>
+  </div>
+  <div class="contenedor">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <EncabezadoSeccion
+        eyebrow="Productos digitales"
+        titulo="Software propio para empresas y profesionales"
+        bajada="Desarrollamos y operamos nuestras propias soluciones SaaS, disponibles por suscripción mensual o anual."
+      />
+      {
+        total > 0 && (
+          <Boton href={ruta('productos')} variante="secundario" icono="arrow-right" class="self-start lg:self-auto">
+            Ver catálogo
+          </Boton>
+        )
+      }
+    </div>
+
+    <div class="mt-14">
+      {
+        productos.length > 0 ? (
+          <div class:list={['grid gap-6', productos.length > 1 && 'md:grid-cols-2', productos.length > 2 && 'lg:grid-cols-3']}>
+            {productos.map((p) => (
+              <ProductoCard producto={p} variante={productos.length === 1 ? 'grande' : 'normal'} />
+            ))}
+          </div>
+        ) : (
+          <CatalogoVacio />
+        )
+      }
+    </div>
+  </div>
+</section>

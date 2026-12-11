@@ -1,0 +1,71 @@
+---
+import Icono from '@/components/ui/Icono.astro';
+import Seccion from '@/components/ui/Seccion.astro';
+import EncabezadoSeccion from '@/components/ui/EncabezadoSeccion.astro';
+import { ruta } from '@/i18n';
+
+const lineas = [
+  {
+    icono: 'layers',
+    etiqueta: 'Servicios tecnológicos',
+    titulo: 'Soluciones a medida',
+    texto:
+      'Trabajamos con tu equipo para automatizar procesos, aplicar inteligencia artificial, desarrollar software e integrar sistemas según las necesidades de tu negocio.',
+    puntos: ['Diagnóstico y diseño a medida', 'Desarrollo e implementación', 'Acompañamiento y evolución'],
+    href: ruta('servicios'),
+    cta: 'Ver servicios',
+  },
+  {
+    icono: 'boxes',
+    etiqueta: 'Productos digitales',
+    titulo: 'Software propio, listo para usar',
+    texto:
+      'Desarrollamos productos SaaS propios para empresas y profesionales, con suscripciones mensuales o anuales y mejoras continuas.',
+    puntos: ['Listos para empezar a usar', 'Suscripción mensual o anual', 'Evolución constante'],
+    href: ruta('productos'),
+    cta: 'Ver productos',
+  },
+];
+---
+
+<Seccion id="lineas">
+  <EncabezadoSeccion
+    eyebrow="Dos líneas, un mismo estándar"
+    titulo="Tecnología a medida y productos propios"
+    bajada="Podés trabajar con nosotros en un proyecto a medida o usar directamente las soluciones que desarrollamos."
+  />
+  <div class="mt-14 grid gap-px overflow-hidden rounded-(--radius-card) border border-line bg-line md:grid-cols-2" data-revelar>
+    {
+      lineas.map((l) => (
+        <a
+          href={l.href}
+          class="group relative flex flex-col bg-fondo p-8 transition-colors duration-500 hover:bg-surface/60 sm:p-10"
+        >
+          <div
+            class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            style="background: radial-gradient(600px circle at 20% 0%, rgb(0 230 118 / 0.08), transparent 60%)"
+            aria-hidden="true"
+          />
+          <span class="relative flex size-12 items-center justify-center rounded-xl border border-line-strong bg-surface text-accent">
+            <Icono nombre={l.icono} />
+          </span>
+          <p class="eyebrow relative mt-8 text-muted!">{l.etiqueta}</p>
+          <h3 class="relative mt-3 font-display text-2xl font-medium text-ink sm:text-3xl">{l.titulo}</h3>
+          <p class="relative mt-4 text-muted">{l.texto}</p>
+          <ul class="relative mt-6 space-y-2.5">
+            {l.puntos.map((p) => (
+              <li class="flex items-center gap-3 text-sm text-ink/90">
+                <span class="h-px w-4 bg-accent" aria-hidden="true" />
+                {p}
+              </li>
+            ))}
+          </ul>
+          <span class="relative mt-auto inline-flex items-center gap-2 pt-10 text-sm font-medium text-accent">
+            {l.cta}
+            <Icono nombre="arrow-right" tamano={16} class="transition-transform duration-300 group-hover:translate-x-1" />
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</Seccion>

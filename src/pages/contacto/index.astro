@@ -1,0 +1,69 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CabeceraPagina from '@/components/layout/CabeceraPagina.astro';
+import LeadForm from '@/components/forms/LeadForm.astro';
+import Icono from '@/components/ui/Icono.astro';
+import { SITE, enlaceWhatsapp } from '@/config/site';
+import { ruta } from '@/i18n';
+
+const whatsapp = enlaceWhatsapp();
+const pasos = [
+  { icono: 'inbox', titulo: 'Recibimos tu consulta', texto: 'La revisa una persona del equipo, no un sistema automático.' },
+  { icono: 'calendar-check', titulo: 'Te contactamos', texto: 'Coordinamos una conversación para entender tu situación.' },
+  { icono: 'route', titulo: 'Te proponemos un camino', texto: 'Con alcance, etapas y próximos pasos claros.' },
+];
+---
+
+<BaseLayout titulo="Contacto" descripcion="Contactá a VELATRIX: consultas, servicios, demostraciones de productos y listas de espera.">
+  <CabeceraPagina
+    eyebrow="Contacto"
+    titulo="Hablemos"
+    bajada="Contanos qué necesitás. Te respondemos a la brevedad."
+    migas={[{ texto: 'Inicio', href: ruta('inicio') }]}
+  />
+
+  <section class="pb-24 sm:pb-32">
+    <div class="contenedor grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+      <aside class="space-y-10">
+        <ol class="space-y-8">
+          {
+            pasos.map((p, i) => (
+              <li class="flex gap-5">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface text-accent">
+                  <Icono nombre={p.icono} tamano={20} />
+                </span>
+                <div>
+                  <p class="font-display text-xs text-subtle">0{i + 1}</p>
+                  <h2 class="font-display text-lg font-medium text-ink">{p.titulo}</h2>
+                  <p class="mt-1 text-sm text-muted">{p.texto}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        {
+          (SITE.contacto.email || whatsapp) && (
+            <div class="space-y-3 border-t border-line pt-8">
+              <p class="eyebrow text-muted!">Otros canales</p>
+              {whatsapp && (
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-ink hover:text-accent">
+                  <Icono nombre="message-circle" tamano={20} class="text-accent" /> WhatsApp
+                </a>
+              )}
+              {SITE.contacto.email && (
+                <a href={`mailto:${SITE.contacto.email}`} class="flex items-center gap-3 text-ink hover:text-accent">
+                  <Icono nombre="mail" tamano={20} class="text-accent" /> {SITE.contacto.email}
+                </a>
+              )}
+            </div>
+          )
+        }
+      </aside>
+
+      <div class="relative rounded-[20px] border border-line-strong bg-surface/40 p-6 sm:p-10">
+        <LeadForm />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+import Icono from '@/components/ui/Icono.astro';
+import { ruta } from '@/i18n';
+import type { Caso } from '@/lib/contenido/consultas';
+
+interface Props {
+  casos: Caso[];
+}
+const { casos } = Astro.props;
+---
+
+<ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+  {
+    casos.map((c, i) => (
+      <li data-revelar style={`--retraso:${(i % 3) * 80}ms`}>
+        <a
+          href={ruta('caso', { slug: c.slug })}
+          class="borde-luz group flex h-full flex-col rounded-(--radius-card) border border-line bg-surface/30 p-7 transition-colors hover:bg-surface/60"
+        >
+          <p class="text-xs tracking-[0.18em] text-subtle uppercase">{c.sector ?? 'Caso de éxito'}</p>
+          <h3 class="mt-4 font-display text-xl font-medium text-ink">{c.titulo}</h3>
+          <p class="mt-1 text-sm text-accent">{c.cliente}</p>
+          <p class="mt-4 line-clamp-3 text-sm text-muted">{c.problema}</p>
+          <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-medium text-accent">
+            Leer caso
+            <Icono nombre="arrow-right" tamano={16} class="transition-transform group-hover:translate-x-1" />
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

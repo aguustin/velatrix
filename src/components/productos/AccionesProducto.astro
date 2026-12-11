@@ -1,0 +1,34 @@
+---
+import Boton from '@/components/ui/Boton.astro';
+import { resolverAcciones } from '@/lib/productos/acciones';
+import type { Producto } from '@/lib/productos/consultas';
+
+interface Props {
+  producto: Producto;
+  max?: number;
+  tamano?: 'md' | 'lg';
+  class?: string;
+}
+const { producto, max = 2, tamano = 'lg', class: clase = '' } = Astro.props;
+// Solo acciones configuradas y permitidas por el estado. Sin acciones: sin botones.
+const acciones = resolverAcciones(producto).slice(0, max);
+---
+
+{
+  acciones.length > 0 && (
+    <div class:list={['flex flex-wrap gap-3', clase]}>
+      {acciones.map((a, i) => (
+        <Boton
+          href={a.href}
+          externo={a.externa}
+          variante={i === 0 ? 'primario' : 'secundario'}
+          tamano={tamano}
+          icono={i === 0 ? 'arrow-right' : undefined}
+          data-accion={a.tipo}
+        >
+          {a.etiqueta}
+        </Boton>
+      ))}
+    </div>
+  )
+}

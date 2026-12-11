@@ -1,0 +1,163 @@
+---
+import Logo from '@/components/brand/Logo.astro';
+import Boton from '@/components/ui/Boton.astro';
+import Icono from '@/components/ui/Icono.astro';
+import EstadoBadge from '@/components/productos/EstadoBadge.astro';
+import { NAV_PRINCIPAL } from '@/config/navegacion';
+import { ruta, t } from '@/i18n';
+import { getProductosPublicos } from '@/lib/productos/consultas';
+
+const tx = t('es');
+const productos = await getProductosPublicos('es');
+const actual = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const esActivo = (href: string) => (href === '/' ? actual === '/' : actual === href || actual.startsWith(`${href}/`));
+const items = NAV_PRINCIPAL.map((i) => ({ ...i, href: ruta(i.clave), texto: tx.nav[i.etiqueta] }));
+const conMegaMenu = productos.length > 0;
+---
+
+<header
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300 data-[scrolled]:border-line data-[scrolled]:bg-fondo/80 data-[scrolled]:backdrop-blur-xl"
+  data-header
+>
+  <div class="contenedor flex h-18 items-center justify-between gap-6">
+    <a href={ruta('inicio')} class="shrink-0 text-[1.05rem]" aria-label="VELATRIX — Inicio">
+      <Logo variante="horizontal" />
+    </a>
+
+    <!-- Navegación de escritorio -->
+    <nav class="hidden lg:block" aria-label="Principal">
+      <ul class="flex items-center gap-1">
+        {
+          items.map((item) =>
+            item.megaMenu === 'productos' && conMegaMenu ? (
+              <li class="relative" data-mega>
+                <button
+                  type="button"
+                  class:list={[
+                    'flex items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors hover:text-ink',
+                    esActivo(item.href) ? 'text-ink' : 'text-muted',
+                  ]}
+                  aria-expanded="false"
+                  aria-controls="mega-productos"
+                  data-mega-boton
+                >
+                  <span class="size-1.5 rounded-full bg-accent shadow-[0_0_8px_rgb(0_230_118/0.8)]" aria-hidden="true" />
+                  {item.texto}
+                  <Icono nombre="chevron-down" tamano={14} class="transition-transform duration-200 [[aria-expanded=true]>&]:rotate-180" />
+                </button>
+                <div
+                  id="mega-productos"
+                  class="invisible absolute top-full left-1/2 w-[30rem] -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-all duration-200 data-[abierto]:visible data-[abierto]:translate-y-0 data-[abierto]:opacity-100"
+                  data-mega-panel
+                >
+                  <div class="rounded-(--radius-card) border border-line-strong bg-surface/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl">
+                    <ul>
+                      {productos.slice(0, 6).map((p) => (
+                        <li>
+                          <a
+                            href={ruta('producto', { slug: p.slug })}
+                            class="flex items-start justify-between gap-4 rounded-lg p-3 transition-colors hover:bg-elevated"
+                          >
+                            <span>
+                              <span class="block font-display text-sm font-medium text-ink">{p.nombre}</span>
+                              <span class="mt-0.5 block text-xs text-muted">{p.tagline}</span>
+                            </span>
+                            <EstadoBadge estado={p.estado} compacto />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <a
+                      href={item.href}
+                      class="mt-1 flex items-center justify-between rounded-lg border-t border-line px-3 pt-3 pb-2 text-sm text-accent hover:text-accent-2"
+                    >
+                      {tx.nav.verCatalogo}
+                      <Icono nombre="arrow-right" tamano={16} />
+                    </a>
+                  </div>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={esActivo(item.href) ? 'page' : undefined}
+                  class:list={[
+                    'flex items-center gap-1.5 rounded-md px-3 py-2 text-sm transition-colors hover:text-ink',
+                    esActivo(item.href) ? 'text-ink' : 'text-muted',
+                  ]}
+                >
+                  {item.megaMenu === 'productos' && (
+                    <span class="size-1.5 rounded-full bg-accent shadow-[0_0_8px_rgb(0_230_118/0.8)]" aria-hidden="true" />
+                  )}
+                  {item.texto}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <span class="hidden sm:inline-flex">
+        <Boton href={ruta('contacto')} icono="arrow-right">{tx.nav.cta}</Boton>
+      </span>
+      <button
+        type="button"
+        class="flex size-11 items-center justify-center rounded-md border border-line-strong text-ink lg:hidden"
+        aria-expanded="false"
+        aria-controls="nav-movil"
+        aria-label={tx.nav.abrirMenu}
+        data-etiqueta-abrir={tx.nav.abrirMenu}
+        data-etiqueta-cerrar={tx.nav.cerrarMenu}
+        data-nav-boton
+      >
+        <span class="relative block h-3 w-5" aria-hidden="true">
+          <span class="absolute top-0 left-0 h-px w-5 bg-current transition-transform duration-300 [[aria-expanded=true]_&]:translate-y-1.5 [[aria-expanded=true]_&]:rotate-45" />
+          <span class="absolute bottom-0 left-0 h-px w-5 bg-current transition-transform duration-300 [[aria-expanded=true]_&]:-translate-y-1.5 [[aria-expanded=true]_&]:-rotate-45" />
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Navegación móvil -->
+  <nav
+    id="nav-movil"
+    class="hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-fondo/95 backdrop-blur-xl data-[abierto]:block lg:hidden"
+    aria-label="Principal (móvil)"
+    data-nav-panel
+  >
+    <ul class="contenedor flex flex-col py-4">
+      {
+        items.map((item) => (
+          <li class="border-b border-line last:border-b-0">
+            <a
+              href={item.href}
+              aria-current={esActivo(item.href) ? 'page' : undefined}
+              class:list={[
+                'flex items-center justify-between py-4 font-display text-lg',
+                esActivo(item.href) ? 'text-ink' : 'text-muted',
+              ]}
+            >
+              <span class="flex items-center gap-2">
+                {item.megaMenu === 'productos' && <span class="size-1.5 rounded-full bg-accent" aria-hidden="true" />}
+                {item.texto}
+              </span>
+              <Icono nombre="arrow-up-right" tamano={18} class="text-subtle" />
+            </a>
+          </li>
+        ))
+      }
+      <li class="pt-4">
+        <Boton href={ruta('contacto')} class="w-full" tamano="lg" icono="arrow-right">{tx.nav.cta}</Boton>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  import { iniciarNavegacion } from '@/scripts/nav';
+  iniciarNavegacion();
+</script>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CurvaLuz from '@/components/brand/CurvaLuz.astro';
+import Boton from '@/components/ui/Boton.astro';
+import { ruta } from '@/i18n';
+---
+
+<BaseLayout titulo="Página no encontrada" noindex>
+  <section class="relative isolate flex min-h-[85svh] items-center overflow-hidden pt-32 pb-20">
+    <div class="absolute inset-0 -z-10" aria-hidden="true">
+      <div class="grilla-fondo absolute inset-0 opacity-50"></div>
+      <CurvaLuz esquina="superior-derecha" class="opacity-60" />
+    </div>
+    <div class="contenedor text-center">
+      <p class="font-display text-8xl font-medium texto-gradiente sm:text-9xl">404</p>
+      <h1 class="mt-6 font-display text-3xl font-medium text-ink sm:text-4xl">No encontramos esta página</h1>
+      <p class="mx-auto mt-4 max-w-md text-muted">Puede que se haya movido o que el enlace no sea correcto.</p>
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <Boton href={ruta('inicio')} icono="arrow-right">Ir al inicio</Boton>
+        <Boton href={ruta('contacto')} variante="secundario">Contacto</Boton>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

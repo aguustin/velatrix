@@ -1,0 +1,44 @@
+---
+import CurvaLuz from '@/components/brand/CurvaLuz.astro';
+import Icono from '@/components/ui/Icono.astro';
+
+interface Props {
+  eyebrow?: string;
+  titulo: string;
+  bajada?: string;
+  migas?: { texto: string; href: string }[];
+}
+const { eyebrow, titulo, bajada, migas = [] } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden pt-36 pb-16 sm:pt-44 sm:pb-20">
+  <div class="absolute inset-0 -z-10" aria-hidden="true">
+    <div class="grilla-fondo absolute inset-0 opacity-50"></div>
+    <CurvaLuz esquina="superior-derecha" class="opacity-50" />
+  </div>
+  <div class="contenedor">
+    {
+      migas.length > 0 && (
+        <nav aria-label="Ruta de navegación" class="mb-8">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-subtle">
+            {migas.map((m) => (
+              <li class="flex items-center gap-2">
+                <a href={m.href} class="transition-colors hover:text-ink">{m.texto}</a>
+                <Icono nombre="chevron-right" tamano={14} />
+              </li>
+            ))}
+            <li class="text-muted" aria-current="page">{titulo}</li>
+          </ol>
+        </nav>
+      )
+    }
+    <div class="max-w-3xl">
+      {eyebrow && <p class="eyebrow mb-5">{eyebrow}</p>}
+      <h1 class="font-display text-4xl leading-[1.05] font-medium tracking-[-0.03em] text-ink sm:text-5xl lg:text-6xl">
+        <slot name="titulo">{titulo}</slot>
+      </h1>
+      {bajada && <p class="mt-6 text-lg text-muted sm:text-xl">{bajada}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

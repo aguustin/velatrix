@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/inter";
+
+/* ============================================================
+   VELATRIX — tokens de diseño
+   Oficiales: #00E676 · #1A1B1E · #4B5563 · #F8FAFC
+   ============================================================ */
+@theme {
+  --color-fondo: #0b0c0e;
+  --color-surface: #1a1b1e;
+  --color-elevated: #222327;
+  --color-ink: #f8fafc;
+  --color-muted: #9ca3af;
+  --color-subtle: #4b5563;
+  --color-accent: #00e676;
+  --color-accent-2: #1de9b6;
+  --color-line: rgb(248 250 252 / 0.08);
+  --color-line-strong: rgb(248 250 252 / 0.14);
+
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 12px;
+  --radius-btn: 8px;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --acento-producto: var(--color-accent-2);
+  }
+
+  html {
+    background: var(--color-fondo);
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-fondo);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: rgb(0 230 118 / 0.3);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .contenedor {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) { .contenedor { padding-inline: 1.5rem; } }
+  @media (min-width: 1024px) { .contenedor { padding-inline: 2rem; } }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .texto-gradiente {
+    background: linear-gradient(120deg, var(--color-accent), var(--color-accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .borde-luz {
+    position: relative;
+    isolation: isolate;
+  }
+  .borde-luz::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgb(0 230 118 / 0.55), rgb(29 233 182 / 0.15) 40%, transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-soft);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .borde-luz:hover::before,
+  .borde-luz:focus-within::before { opacity: 1; }
+
+  .grilla-fondo {
+    background-image:
+      linear-gradient(to right, rgb(248 250 252 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(248 250 252 / 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  }
+
+  .prosa p + p { margin-top: 1rem; }
+  .prosa p { color: var(--color-muted); }
+  .prosa strong { color: var(--color-ink); font-weight: 600; }
+}
+
+/* Animación de entrada al hacer scroll (activada por src/scripts/revelar.ts) */
+@layer utilities {
+  .js [data-revelar] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.7s var(--ease-soft), transform 0.7s var(--ease-soft);
+    transition-delay: var(--retraso, 0ms);
+  }
+  .js [data-revelar].visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-revelar] { opacity: 1; transform: none; }
+  }
+}

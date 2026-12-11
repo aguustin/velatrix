@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CabeceraPagina from '@/components/layout/CabeceraPagina.astro';
+import Proceso from '@/components/secciones/Proceso.astro';
+import CtaFinal from '@/components/secciones/CtaFinal.astro';
+import Seccion from '@/components/ui/Seccion.astro';
+import EncabezadoSeccion from '@/components/ui/EncabezadoSeccion.astro';
+import Icono from '@/components/ui/Icono.astro';
+import { ruta } from '@/i18n';
+
+const principios = [
+  { icono: 'eye', titulo: 'Transparencia', texto: 'Alcance, avances y decisiones siempre visibles para tu equipo.' },
+  { icono: 'repeat', titulo: 'Iteración', texto: 'Entregas cortas y frecuentes para validar temprano y reducir riesgos.' },
+  { icono: 'users', titulo: 'Colaboración', texto: 'Trabajamos junto a quienes conocen el proceso todos los días.' },
+  { icono: 'gauge', titulo: 'Resultados', texto: 'Cada iniciativa se define con un objetivo de negocio concreto.' },
+];
+---
+
+<BaseLayout
+  titulo="Cómo trabajamos"
+  descripcion="Diagnóstico, diseño, desarrollo y evolución: el proceso de VELATRIX para llevar tus proyectos tecnológicos a buen puerto."
+>
+  <CabeceraPagina
+    eyebrow="Cómo trabajamos"
+    titulo="Del problema a la solución, con un proceso claro"
+    bajada="Cada proyecto atraviesa cuatro etapas. Así sabés en todo momento qué estamos haciendo, por qué y qué viene después."
+    migas={[{ texto: 'Inicio', href: ruta('inicio') }]}
+  />
+
+  <Seccion>
+    <Proceso detallado />
+  </Seccion>
+
+  <Seccion>
+    <EncabezadoSeccion eyebrow="Principios" titulo="Lo que guía cada proyecto" />
+    <ul class="mt-14 grid gap-px overflow-hidden rounded-(--radius-card) border border-line bg-line sm:grid-cols-2 lg:grid-cols-4" data-revelar>
+      {
+        principios.map((p) => (
+          <li class="bg-fondo p-7">
+            <Icono nombre={p.icono} tamano={26} trazo={1.5} class="text-accent" />
+            <h3 class="mt-6 font-display text-lg font-medium text-ink">{p.titulo}</h3>
+            <p class="mt-2 text-sm text-muted">{p.texto}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Seccion>
+
+  <CtaFinal titulo="Empecemos por el" resaltado="diagnóstico." ctaTexto="Agendar una reunión" />
+</BaseLayout>

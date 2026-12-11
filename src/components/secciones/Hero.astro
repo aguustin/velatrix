@@ -1,0 +1,82 @@
+---
+import CurvaLuz from '@/components/brand/CurvaLuz.astro';
+import OndaParticulas from '@/components/brand/OndaParticulas.astro';
+import Boton from '@/components/ui/Boton.astro';
+import Icono from '@/components/ui/Icono.astro';
+import Resaltado from '@/components/ui/Resaltado.astro';
+import { ruta, t } from '@/i18n';
+import type { Servicio } from '@/lib/contenido/consultas';
+
+interface Props {
+  servicios: Servicio[];
+}
+const { servicios } = Astro.props;
+const tx = t('es');
+---
+
+<section class="relative isolate flex min-h-[min(100svh,58rem)] flex-col overflow-hidden pt-28 sm:pt-32">
+  <div class="absolute inset-0 -z-10" aria-hidden="true">
+    <div class="grilla-fondo absolute inset-0 opacity-60"></div>
+    <CurvaLuz esquina="superior-izquierda" class="opacity-80" />
+    <div class="absolute right-0 bottom-0 h-[70%] w-full sm:w-[75%]">
+      <OndaParticulas />
+    </div>
+    <div class="absolute -top-32 right-[-10%] h-[28rem] w-[28rem] rounded-full bg-accent-2/10 blur-[120px]"></div>
+    <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-fondo to-transparent"></div>
+  </div>
+
+  <div class="contenedor flex flex-1 flex-col justify-center pb-16">
+    <div class="max-w-4xl">
+      <p class="eyebrow mb-6 animate-[aparecer_0.8s_var(--ease-soft)_both]">{tx.marca.claim}</p>
+      <h1
+        class="font-display text-[2.6rem] leading-[1.04] font-medium tracking-[-0.03em] text-ink sm:text-6xl lg:text-[5.25rem] animate-[aparecer_0.9s_var(--ease-soft)_0.1s_both]"
+      >
+        Tecnología que impulsa <Resaltado>negocios.</Resaltado>
+      </h1>
+      <p class="mt-7 max-w-2xl text-lg text-muted sm:text-xl animate-[aparecer_0.9s_var(--ease-soft)_0.2s_both]">
+        Automatizamos procesos, aplicamos inteligencia artificial y desarrollamos software a medida. Además, creamos
+        productos SaaS propios para empresas y profesionales.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3 animate-[aparecer_0.9s_var(--ease-soft)_0.3s_both]">
+        <Boton href={ruta('contacto', {}, { query: { tipo: 'general' } })} tamano="lg" icono="arrow-right">
+          Hablemos de tu proyecto
+        </Boton>
+        <Boton href={ruta('productos')} variante="secundario" tamano="lg">Ver productos</Boton>
+      </div>
+    </div>
+  </div>
+
+  <!-- Franja de servicios (recurso de la referencia) -->
+  <div class="relative border-t border-line bg-fondo/60 backdrop-blur-sm">
+    <div class="contenedor">
+    <ul class="grid grid-cols-2 gap-px bg-line sm:grid-cols-5">
+      {
+        servicios.map((s) => (
+          <li class="bg-fondo last:col-span-2 sm:last:col-span-1">
+            <a
+              href={ruta('servicio', { slug: s.slug })}
+              class="group flex items-center gap-3 px-3 py-5 text-sm text-muted transition-colors hover:text-ink sm:flex-col sm:items-start sm:px-4 lg:flex-row lg:items-center lg:px-5"
+            >
+              <Icono nombre={s.icono} tamano={22} class="shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5" />
+              {s.tituloCorto}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

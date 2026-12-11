@@ -1,0 +1,28 @@
+---
+interface Props {
+  eyebrow?: string;
+  titulo: string;
+  bajada?: string;
+  alineacion?: 'izquierda' | 'centro';
+  nivel?: 'h1' | 'h2';
+  class?: string;
+}
+const { eyebrow, titulo, bajada, alineacion = 'izquierda', nivel = 'h2', class: clase = '' } = Astro.props;
+const Titulo = nivel;
+---
+
+<header
+  class:list={['max-w-3xl', alineacion === 'centro' && 'mx-auto text-center', clase]}
+  data-revelar
+>
+  {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+  <Titulo
+    class:list={[
+      'font-display font-medium text-ink',
+      nivel === 'h1' ? 'text-4xl sm:text-5xl lg:text-6xl' : 'text-3xl sm:text-4xl lg:text-[2.75rem]',
+    ]}
+  >
+    <slot name="titulo">{titulo}</slot>
+  </Titulo>
+  {bajada && <p class="mt-5 text-base text-muted sm:text-lg">{bajada}</p>}
+</header>

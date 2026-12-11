@@ -1,0 +1,47 @@
+---
+import CurvaLuz from '@/components/brand/CurvaLuz.astro';
+import OndaParticulas from '@/components/brand/OndaParticulas.astro';
+import Boton from '@/components/ui/Boton.astro';
+import Resaltado from '@/components/ui/Resaltado.astro';
+import { ruta } from '@/i18n';
+
+interface Props {
+  titulo?: string;
+  resaltado?: string;
+  texto?: string;
+  ctaTexto?: string;
+  ctaHref?: string;
+}
+const {
+  titulo = '¿Listo para transformar',
+  resaltado = 'tus procesos?',
+  texto = 'Contanos qué necesitás y te proponemos el mejor camino, sin compromiso.',
+  ctaTexto = 'Agendar una reunión',
+  ctaHref = ruta('contacto', {}, { query: { tipo: 'general' } }),
+} = Astro.props;
+---
+
+<section class="py-20 sm:py-28">
+  <div class="contenedor">
+    <div
+      class="relative isolate overflow-hidden rounded-[20px] border border-line-strong bg-surface/50 px-6 py-16 sm:px-14 sm:py-20 lg:px-20"
+      data-revelar
+    >
+      <div class="absolute inset-0 -z-10" aria-hidden="true">
+        <CurvaLuz esquina="inferior-derecha" class="opacity-70" />
+        <div class="absolute right-0 bottom-0 h-full w-full opacity-60 sm:w-2/3">
+          <OndaParticulas densidad="baja" />
+        </div>
+      </div>
+      <div class="max-w-2xl">
+        <h2 class="font-display text-3xl font-medium text-ink sm:text-5xl">
+          {titulo} <Resaltado>{resaltado}</Resaltado>
+        </h2>
+        <p class="mt-6 text-lg text-muted">{texto}</p>
+        <div class="mt-10">
+          <Boton href={ctaHref} tamano="lg" icono="arrow-right">{ctaTexto}</Boton>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

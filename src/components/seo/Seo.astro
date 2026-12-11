@@ -1,0 +1,47 @@
+---
+import { SITE } from '@/config/site';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  imagen?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown>[];
+}
+const { titulo, descripcion = SITE.descripcion, imagen = SITE.ogImagen, noindex = false, jsonld = [] } = Astro.props;
+
+const tituloCompleto = titulo ? `${titulo} · ${SITE.nombre}` : `${SITE.nombre} · ${SITE.claim}`;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site);
+const imagenUrl = new URL(imagen, Astro.site);
+// Fuera de producción en Vercel (previews), nada se indexa.
+const esPreview = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
+const robots = noindex || esPreview ? 'noindex, nofollow' : 'index, follow';
+
+const organizacion = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.nombre,
+  url: Astro.site?.toString(),
+  logo: new URL('/favicon.svg', Astro.site).toString(),
+  slogan: SITE.claim,
+};
+---
+
+<title>{tituloCompleto}</title>
+<meta name="description" content={descripcion} />
+<meta name="robots" content={robots} />
+<link rel="canonical" href={canonical} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE.nombre} />
+<meta property="og:locale" content="es_AR" />
+<meta property="og:title" content={tituloCompleto} />
+<meta property="og:description" content={descripcion} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imagenUrl} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={tituloCompleto} />
+<meta name="twitter:description" content={descripcion} />
+<meta name="twitter:image" content={imagenUrl} />
+
+{[organizacion, ...jsonld].map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}

@@ -1,0 +1,19 @@
+---
+/** Palabra destacada en verde con subrayado corto (recurso de la marca). */
+interface Props {
+  subrayado?: boolean;
+}
+const { subrayado = true } = Astro.props;
+---
+
+<span class="relative inline-block text-accent">
+  <slot />
+  {
+    subrayado && (
+      <span
+        class="absolute -bottom-[0.18em] left-0 h-[0.06em] min-h-[2px] w-[38%] rounded-full bg-gradient-to-r from-accent to-accent-2"
+        aria-hidden="true"
+      />
+    )
+  }
+</span>

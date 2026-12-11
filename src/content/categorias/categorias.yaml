@@ -1,0 +1,8 @@
+# Categorías del catálogo de productos.
+# Una categoría solo se muestra si tiene productos públicos.
+- id: ejemplo
+  nombre:
+    es: Ejemplo
+  descripcion:
+    es: Categoría usada por el producto de ejemplo (borrador). Reemplazar al cargar el primer producto real.
+  orden: 100

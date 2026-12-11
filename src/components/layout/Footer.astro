@@ -1,0 +1,104 @@
+---
+import Logo from '@/components/brand/Logo.astro';
+import Icono from '@/components/ui/Icono.astro';
+import { SITE, enlaceWhatsapp } from '@/config/site';
+import { ruta, t } from '@/i18n';
+import { getServicios } from '@/lib/contenido/consultas';
+import { getProductosPublicos } from '@/lib/productos/consultas';
+
+const tx = t('es');
+const servicios = await getServicios('es');
+const productos = await getProductosPublicos('es');
+const whatsapp = enlaceWhatsapp();
+const anio = new Date().getFullYear();
+
+const columnas = [
+  {
+    titulo: tx.nav.servicios,
+    enlaces: servicios.map((s) => ({ texto: s.tituloCorto, href: ruta('servicio', { slug: s.slug }) })),
+  },
+  {
+    titulo: tx.nav.productos,
+    enlaces: [
+      ...productos.slice(0, 5).map((p) => ({ texto: p.nombre, href: ruta('producto', { slug: p.slug }) })),
+      { texto: productos.length ? tx.nav.verCatalogo : 'Catálogo', href: ruta('productos') },
+    ],
+  },
+  {
+    titulo: tx.footer.empresa,
+    enlaces: [
+      { texto: tx.nav.comoTrabajamos, href: ruta('comoTrabajamos') },
+      { texto: tx.nav.nosotros, href: ruta('nosotros') },
+      { texto: tx.nav.contacto, href: ruta('contacto') },
+    ],
+  },
+  {
+    titulo: tx.footer.legal,
+    enlaces: [
+      { texto: tx.footer.privacidad, href: ruta('privacidad') },
+      { texto: tx.footer.terminos, href: ruta('terminos') },
+    ],
+  },
+];
+---
+
+<footer class="relative overflow-hidden border-t border-line">
+  <div
+    class="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-accent/[0.06] blur-3xl"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="contenedor relative grid gap-12 py-16 lg:grid-cols-[1.3fr_2fr] lg:py-20">
+    <div class="max-w-sm">
+      <a href={ruta('inicio')} class="inline-block text-lg" aria-label="VELATRIX — Inicio">
+        <Logo variante="horizontal" />
+      </a>
+      <p class="mt-5 text-sm leading-relaxed text-muted">{tx.marca.claim}</p>
+      {
+        (SITE.contacto.email || whatsapp) && (
+          <ul class="mt-6 space-y-2 text-sm">
+            {SITE.contacto.email && (
+              <li>
+                <a href={`mailto:${SITE.contacto.email}`} class="inline-flex items-center gap-2 text-muted hover:text-ink">
+                  <Icono nombre="mail" tamano={16} class="text-accent" />
+                  {SITE.contacto.email}
+                </a>
+              </li>
+            )}
+            {whatsapp && (
+              <li>
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-muted hover:text-ink">
+                  <Icono nombre="message-circle" tamano={16} class="text-accent" />
+                  WhatsApp
+                </a>
+              </li>
+            )}
+          </ul>
+        )
+      }
+    </div>
+
+    <div class="grid grid-cols-2 gap-10 sm:grid-cols-4">
+      {
+        columnas.map((col) => (
+          <div>
+            <h2 class="font-sans text-xs font-medium tracking-[0.18em] text-subtle uppercase">{col.titulo}</h2>
+            <ul class="mt-4 space-y-3">
+              {col.enlaces.map((e) => (
+                <li>
+                  <a href={e.href} class="text-sm text-muted transition-colors hover:text-ink">
+                    {e.texto}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <div class="contenedor relative flex flex-col gap-2 border-t border-line py-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
+    <p>© {anio} VELATRIX. {tx.footer.derechos}</p>
+    <p class="tracking-[0.2em] uppercase">Tecnología que impulsa negocios</p>
+  </div>
+</footer>

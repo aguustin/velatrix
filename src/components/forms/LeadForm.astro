@@ -1,0 +1,148 @@
+---
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+import Boton from '@/components/ui/Boton.astro';
+import Icono from '@/components/ui/Icono.astro';
+import { ruta, t } from '@/i18n';
+import { getServicios } from '@/lib/contenido/consultas';
+import { getProductosPublicos } from '@/lib/productos/consultas';
+import { REGLAS_ESTADO, TIPOS_LEAD } from '@/lib/productos/estados';
+import { CAMPO_HONEYPOT, CAMPO_TIEMPO } from '@/lib/leads/antispam';
+import { ACCION_TURNSTILE } from '@/lib/leads/turnstile';
+import { LIMITES } from '@/lib/leads/schema';
+
+const tx = t('es');
+const servicios = await getServicios('es');
+const productos = await getProductosPublicos('es');
+// En desarrollo sin clave se usa la clave de prueba de Cloudflare (siempre aprueba).
+const siteKey = PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '');
+
+const campo =
+  'mt-2 block w-full rounded-(--radius-btn) border border-line-strong bg-fondo/60 px-4 py-3 text-ink placeholder:text-subtle transition-colors focus:border-accent focus:bg-fondo focus:outline-none aria-[invalid=true]:border-red-400/70';
+const etiqueta = 'block text-sm font-medium text-ink/90';
+const opcional = `<span class="font-normal text-subtle">(${tx.form.opcional})</span>`;
+---
+
+<form
+  method="post"
+  action="/api/lead"
+  novalidate
+  class="space-y-6"
+  data-lead-form
+  data-gracias={ruta('gracias')}
+  data-error-general={tx.form.errorGeneral}
+  data-error-servidor={tx.form.errorServidor}
+  data-error-verificacion={tx.form.errorVerificacion}
+  data-enviando={tx.form.enviando}
+>
+  <h2 class="font-display text-2xl font-medium text-ink" data-form-titulo tabindex="-1">{tx.form.tipos.general}</h2>
+
+  <div>
+    <label for="lead-tipo" class={etiqueta}>{tx.form.tipo}</label>
+    <select id="lead-tipo" name="tipo" class={campo} required>
+      {TIPOS_LEAD.map((tipo) => <option value={tipo}>{tx.form.tipos[tipo]}</option>)}
+    </select>
+  </div>
+
+  <div data-campo="servicio" hidden>
+    <label for="lead-servicio" class={etiqueta}>{tx.form.servicio}</label>
+    <select id="lead-servicio" name="servicio" class={campo} aria-describedby="error-servicio">
+      <option value="">{tx.form.elegir}</option>
+      {servicios.map((s) => <option value={s.slug}>{s.titulo}</option>)}
+    </select>
+    <p id="error-servicio" class="mt-1.5 text-sm text-red-400" data-error="servicio"></p>
+  </div>
+
+  <div data-campo="producto" hidden>
+    <label for="lead-producto" class={etiqueta}>{tx.form.producto}</label>
+    <select id="lead-producto" name="producto" class={campo} aria-describedby="error-producto">
+      <option value="" data-opcion-general>{tx.form.elegir}</option>
+      {
+        productos.map((p) => (
+          <option value={p.slug} data-leads={REGLAS_ESTADO[p.estado].leads.join(' ')} data-planes={JSON.stringify(p.planes.map((pl) => ({ id: pl.id, nombre: pl.nombre })))}>
+            {p.nombre}
+          </option>
+        ))
+      }
+    </select>
+    <p id="error-producto" class="mt-1.5 text-sm text-red-400" data-error="producto"></p>
+  </div>
+
+  <div data-campo="plan" hidden>
+    <label for="lead-plan" class={etiqueta}>{tx.form.plan} <Fragment set:html={opcional} /></label>
+    <select id="lead-plan" name="plan" class={campo} aria-describedby="error-plan">
+      <option value="">{tx.form.elegir}</option>
+    </select>
+    <p id="error-plan" class="mt-1.5 text-sm text-red-400" data-error="plan"></p>
+  </div>
+
+  <div class="grid gap-6 sm:grid-cols-2">
+    <div>
+      <label for="lead-nombre" class={etiqueta}>{tx.form.nombre}</label>
+      <input id="lead-nombre" name="nombre" type="text" autocomplete="name" required maxlength={LIMITES.nombre} class={campo} aria-describedby="error-nombre" />
+      <p id="error-nombre" class="mt-1.5 text-sm text-red-400" data-error="nombre"></p>
+    </div>
+    <div>
+      <label for="lead-email" class={etiqueta}>{tx.form.email}</label>
+      <input id="lead-email" name="email" type="email" autocomplete="email" required maxlength={LIMITES.email} class={campo} aria-describedby="error-email" />
+      <p id="error-email" class="mt-1.5 text-sm text-red-400" data-error="email"></p>
+    </div>
+    <div>
+      <label for="lead-empresa" class={etiqueta}>{tx.form.empresa} <Fragment set:html={opcional} /></label>
+      <input id="lead-empresa" name="empresa" type="text" autocomplete="organization" maxlength={LIMITES.empresa} class={campo} aria-describedby="error-empresa" />
+      <p id="error-empresa" class="mt-1.5 text-sm text-red-400" data-error="empresa"></p>
+    </div>
+    <div>
+      <label for="lead-telefono" class={etiqueta}>{tx.form.telefono} <Fragment set:html={opcional} /></label>
+      <input id="lead-telefono" name="telefono" type="tel" autocomplete="tel" maxlength={LIMITES.telefono} class={campo} aria-describedby="error-telefono" />
+      <p id="error-telefono" class="mt-1.5 text-sm text-red-400" data-error="telefono"></p>
+    </div>
+  </div>
+
+  <div>
+    <label for="lead-mensaje" class={etiqueta}>
+      {tx.form.mensaje} <span data-mensaje-opcional hidden><Fragment set:html={opcional} /></span>
+    </label>
+    <textarea id="lead-mensaje" name="mensaje" rows="5" maxlength={LIMITES.mensaje} class:list={[campo, 'resize-y']} aria-describedby="error-mensaje"></textarea>
+    <p id="error-mensaje" class="mt-1.5 text-sm text-red-400" data-error="mensaje"></p>
+  </div>
+
+  <!-- Honeypot: invisible para personas -->
+  <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+    <label for="lead-website">Sitio web</label>
+    <input id="lead-website" name={CAMPO_HONEYPOT} type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name={CAMPO_TIEMPO} value="" data-ts />
+
+  <div>
+    <label class="flex items-start gap-3 text-sm text-muted">
+      <input
+        type="checkbox"
+        name="consentimiento"
+        required
+        class="mt-0.5 size-4 shrink-0 rounded border-line-strong bg-fondo accent-[#00E676]"
+        aria-describedby="error-consentimiento"
+      />
+      <span>
+        {tx.form.consentimiento.split('{enlace}')[0]}<a href={ruta('privacidad')} class="text-accent underline-offset-2 hover:underline" target="_blank">{tx.form.consentimientoEnlace}</a>{tx.form.consentimiento.split('{enlace}')[1]}
+      </span>
+    </label>
+    <p id="error-consentimiento" class="mt-1.5 text-sm text-red-400" data-error="consentimiento"></p>
+  </div>
+
+  {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action={ACCION_TURNSTILE} data-theme="dark" data-size="flexible"></div>}
+
+  <div role="alert" aria-live="assertive" class="hidden rounded-(--radius-btn) border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-300" data-form-estado></div>
+
+  <Boton type="submit" tamano="lg" icono="send" class="w-full sm:w-auto" data-form-enviar>{tx.form.enviar}</Boton>
+
+  <noscript>
+    <p class="flex items-center gap-2 text-sm text-muted"><Icono nombre="info" tamano={16} class="text-accent" />{tx.form.sinJs}</p>
+  </noscript>
+</form>
+
+{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  import { iniciarFormulario } from '@/scripts/lead-form';
+  iniciarFormulario();
+</script>

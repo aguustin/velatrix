@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CabeceraPagina from '@/components/layout/CabeceraPagina.astro';
+import ServiciosGrid from '@/components/secciones/ServiciosGrid.astro';
+import CtaFinal from '@/components/secciones/CtaFinal.astro';
+import Seccion from '@/components/ui/Seccion.astro';
+import { ruta } from '@/i18n';
+import { getServicios } from '@/lib/contenido/consultas';
+
+const servicios = await getServicios('es');
+---
+
+<BaseLayout
+  titulo="Servicios"
+  descripcion="Automatización de procesos, inteligencia artificial, desarrollo de software, integraciones y consultoría tecnológica."
+>
+  <CabeceraPagina
+    eyebrow="Servicios tecnológicos"
+    titulo="Soluciones a medida para cada etapa de tu negocio"
+    bajada="Combinamos automatización, inteligencia artificial, desarrollo e integración de sistemas para resolver problemas reales de tu operación."
+    migas={[{ texto: 'Inicio', href: ruta('inicio') }]}
+  />
+  <Seccion borde={false} class="pt-0! sm:pt-0! lg:pt-0!">
+    <ServiciosGrid servicios={servicios} />
+  </Seccion>
+  <CtaFinal
+    titulo="¿Tenés un desafío"
+    resaltado="tecnológico?"
+    texto="Contanos tu situación y te ayudamos a definir el mejor camino."
+    ctaTexto="Solicitar un servicio"
+    ctaHref={ruta('contacto', {}, { query: { tipo: 'servicio' } })}
+  />
+</BaseLayout>

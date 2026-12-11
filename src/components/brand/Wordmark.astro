@@ -1,0 +1,37 @@
+---
+/**
+ * Wordmark VELATRIX como trazados (no depende de una fuente).
+ * Rasgo distintivo: la "A" sin barra (Λ) en verde.
+ * Altura de mayúscula = 100 unidades, trazo = 17.
+ * Mantener sincronizado con scripts/generar-marca.mjs.
+ */
+interface Props {
+  tono?: 'color' | 'blanco';
+  class?: string;
+  titulo?: string;
+}
+const { tono = 'color', class: clase, titulo } = Astro.props;
+const acento = tono === 'color' ? '#00E676' : 'currentColor';
+---
+
+<svg
+  viewBox="0 0 1148 100"
+  class={clase}
+  role={titulo ? 'img' : undefined}
+  aria-hidden={titulo ? undefined : 'true'}
+  fill="currentColor"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  {titulo && <title>{titulo}</title>}
+  <path d="M0 0 H20 L82.5 86.2 L145 0 H165 L92.5 100 H72.5 Z" />
+  <path d="M200 0 H313 V17 H217 V41.5 H305 V58.5 H217 V83 H313 V100 H200 Z" />
+  <path d="M339 0 H356 V83 H439 V100 H339 Z" />
+  <path d="M474 100 H494 L556.5 13.8 L619 100 H639 L566.5 0 H546.5 Z" fill={acento} />
+  <path d="M648 0 H774 V17 H719.5 V100 H702.5 V17 H648 Z" />
+  <path
+    fill-rule="evenodd"
+    d="M809 0 H895 C921 0 935 13 935 29.25 C935 45.5 921 58.5 895 58.5 H884 L935 100 H909 L860 58.5 H826 V100 H809 Z M826 17 V41.5 H895 C910 41.5 918 36 918 29.25 C918 22.5 910 17 895 17 Z"
+  />
+  <path d="M966 0 H983 V100 H966 Z" />
+  <path d="M1018 0 H1038 L1083 40.9 L1128 0 H1148 L1093 50 L1148 100 H1128 L1083 59.1 L1038 100 H1018 L1073 50 Z" />
+</svg>

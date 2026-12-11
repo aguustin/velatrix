@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CurvaLuz from '@/components/brand/CurvaLuz.astro';
+import Boton from '@/components/ui/Boton.astro';
+import Icono from '@/components/ui/Icono.astro';
+import { ruta } from '@/i18n';
+---
+
+<BaseLayout titulo="¡Gracias!" noindex>
+  <section class="relative isolate flex min-h-[80svh] items-center overflow-hidden pt-32 pb-20">
+    <div class="absolute inset-0 -z-10" aria-hidden="true">
+      <div class="grilla-fondo absolute inset-0 opacity-50"></div>
+      <CurvaLuz esquina="superior-izquierda" class="opacity-60" />
+    </div>
+    <div class="contenedor text-center">
+      <span class="mx-auto flex size-16 items-center justify-center rounded-2xl border border-accent/40 bg-accent/10 text-accent">
+        <Icono nombre="check" tamano={30} />
+      </span>
+      <h1 class="mt-8 font-display text-4xl font-medium text-ink sm:text-5xl">Recibimos tu consulta</h1>
+      <p class="mx-auto mt-5 max-w-lg text-lg text-muted">
+        Gracias por escribirnos. Una persona del equipo la va a revisar y te vamos a contactar a la brevedad.
+      </p>
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <Boton href={ruta('inicio')} variante="secundario">Volver al inicio</Boton>
+        <Boton href={ruta('productos')} variante="texto" icono="arrow-right">Ver productos</Boton>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

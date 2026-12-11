@@ -1,0 +1,59 @@
+---
+import '@/styles/global.css';
+import Seo from '@/components/seo/Seo.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { t } from '@/i18n';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  imagen?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown>[];
+  borrador?: boolean;
+}
+const { borrador = false, ...seo } = Astro.props;
+const tx = t('es');
+---
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0B0C0E" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+    <Seo {...seo} />
+  </head>
+  <body class="min-h-dvh">
+    <a
+      href="#contenido"
+      class="sr-only z-[100] rounded-md bg-accent px-4 py-2 text-sm font-medium text-fondo focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      {tx.nav.saltarContenido}
+    </a>
+    {
+      borrador && (
+        <div class="fixed inset-x-0 bottom-0 z-[90] bg-amber-400 px-4 py-2 text-center text-xs font-semibold tracking-wide text-black">
+          {tx.comun.borrador}
+        </div>
+      )
+    }
+    <Header />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { iniciarRevelar } from '@/scripts/revelar';
+      iniciarRevelar();
+    </script>
+  </body>
+</html>

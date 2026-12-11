@@ -1,0 +1,96 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CabeceraPagina from '@/components/layout/CabeceraPagina.astro';
+import CatalogoVacio from '@/components/productos/CatalogoVacio.astro';
+import ProductoCard from '@/components/productos/ProductoCard.astro';
+import CtaFinal from '@/components/secciones/CtaFinal.astro';
+import Seccion from '@/components/ui/Seccion.astro';
+import { ruta, t } from '@/i18n';
+import { agruparPorCategoria, agruparPorEstado, getProductosPublicos } from '@/lib/productos/consultas';
+
+const tx = t('es');
+const productos = await getProductosPublicos('es');
+const destacados = productos.filter((p) => p.destacado && p.estado !== 'en-desarrollo');
+const idsDestacados = new Set(destacados.map((p) => p.id));
+const { activos, proximamente } = agruparPorEstado(productos.filter((p) => !idsDestacados.has(p.id)));
+const categorias = await agruparPorCategoria(activos, 'es');
+const agruparCategorias = categorias.length > 1;
+---
+
+<BaseLayout
+  titulo="Productos"
+  descripcion="Productos SaaS desarrollados por VELATRIX para empresas y profesionales."
+>
+  <CabeceraPagina
+    eyebrow="Productos digitales"
+    titulo="Software propio para empresas y profesionales"
+    bajada="Soluciones SaaS creadas y operadas por VELATRIX, disponibles por suscripción mensual o anual."
+    migas={[{ texto: 'Inicio', href: ruta('inicio') }]}
+  />
+
+  {
+    productos.length === 0 ? (
+      <Seccion borde={false} class="pt-0! sm:pt-0! lg:pt-0!">
+        <CatalogoVacio />
+      </Seccion>
+    ) : (
+      <>
+        {destacados.length > 0 && (
+          <Seccion borde={false} class="pt-0! sm:pt-0! lg:pt-0!" espaciado="compacto">
+            <h2 class="eyebrow mb-8 text-muted!">{tx.productos.destacados}</h2>
+            <div class:list={['grid gap-6', destacados.length > 1 && 'md:grid-cols-2']}>
+              {destacados.map((p) => (
+                <ProductoCard producto={p} variante="grande" />
+              ))}
+            </div>
+          </Seccion>
+        )}
+
+        {activos.length > 0 &&
+          (agruparCategorias ? (
+            categorias.map((c) => (
+              <Seccion espaciado="compacto">
+                <div class="mb-8">
+                  <h2 class="font-display text-2xl font-medium text-ink">{c.nombre}</h2>
+                  {c.descripcion && <p class="mt-2 text-muted">{c.descripcion}</p>}
+                </div>
+                <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {c.productos.map((p) => (
+                    <ProductoCard producto={p} />
+                  ))}
+                </div>
+              </Seccion>
+            ))
+          ) : (
+            <Seccion espaciado="compacto">
+              <h2 class="eyebrow mb-8 text-muted!">{tx.productos.disponibles}</h2>
+              <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {activos.map((p) => (
+                  <ProductoCard producto={p} />
+                ))}
+              </div>
+            </Seccion>
+          ))}
+
+        {proximamente.length > 0 && (
+          <Seccion espaciado="compacto">
+            <h2 class="eyebrow mb-8 text-muted!">{tx.productos.proximamente}</h2>
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {proximamente.map((p) => (
+                <ProductoCard producto={p} variante="compacta" />
+              ))}
+            </div>
+          </Seccion>
+        )}
+      </>
+    )
+  }
+
+  <CtaFinal
+    titulo="¿Buscás una solución"
+    resaltado="a medida?"
+    texto="Si ningún producto se ajusta a lo que necesitás, lo desarrollamos para vos."
+    ctaTexto="Hablemos"
+    ctaHref={ruta('contacto', {}, { query: { tipo: 'servicio' } })}
+  />
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import Icono from '@/components/ui/Icono.astro';
+import { PROCESO } from '@/data/institucional';
+
+interface Props {
+  detallado?: boolean;
+}
+const { detallado = false } = Astro.props;
+---
+
+<ol class="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+  <!-- Línea de progreso -->
+  <span
+    class="absolute top-6 right-[12%] left-6 hidden h-px bg-gradient-to-r from-accent via-accent-2/60 to-transparent lg:block"
+    aria-hidden="true"
+  ></span>
+  {
+    PROCESO.map((paso, i) => (
+      <li class="relative" data-revelar style={`--retraso:${i * 100}ms`}>
+        <span class="relative flex size-12 items-center justify-center rounded-xl border border-line-strong bg-fondo text-accent shadow-[0_0_0_6px_var(--color-fondo)]">
+          <Icono nombre={paso.icono} tamano={22} />
+        </span>
+        <p class="mt-6 font-display text-sm text-subtle">{paso.numero}</p>
+        <h3 class="mt-1 font-display text-xl font-medium text-ink">{paso.titulo}</h3>
+        <p class="mt-3 text-sm text-muted">{paso.resumen}</p>
+        {detallado && (
+          <ul class="mt-5 space-y-2.5 border-t border-line pt-5">
+            {paso.detalle.map((d) => (
+              <li class="flex gap-3 text-sm text-muted">
+                <Icono nombre="check" tamano={16} class="mt-0.5 shrink-0 text-accent" />
+                {d}
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ol>

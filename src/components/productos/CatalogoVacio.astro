@@ -1,0 +1,26 @@
+---
+import Boton from '@/components/ui/Boton.astro';
+import Icono from '@/components/ui/Icono.astro';
+import { ruta, t } from '@/i18n';
+
+const tx = t('es');
+---
+
+<div
+  class="relative overflow-hidden rounded-(--radius-card) border border-line bg-surface/30 px-6 py-14 text-center sm:px-12 sm:py-20"
+  data-revelar
+>
+  <div class="grilla-fondo pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-xl">
+    <span class="mx-auto flex size-14 items-center justify-center rounded-2xl border border-line-strong bg-fondo text-accent">
+      <Icono nombre="boxes" tamano={26} />
+    </span>
+    <h3 class="mt-6 font-display text-2xl font-medium text-ink sm:text-3xl">{tx.productos.vacioTitulo}</h3>
+    <p class="mt-4 text-muted">{tx.productos.vacioTexto}</p>
+    <div class="mt-8">
+      <Boton href={ruta('contacto', {}, { query: { tipo: 'lista-espera' } })} variante="secundario" icono="bell">
+        {tx.productos.vacioCta}
+      </Boton>
+    </div>
+  </div>
+</div>

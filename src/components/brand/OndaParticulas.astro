@@ -1,0 +1,22 @@
+---
+/**
+ * Onda de partículas verde/teal (recurso de la referencia), dibujada en canvas.
+ * Se pausa fuera de pantalla y queda estática con prefers-reduced-motion.
+ */
+interface Props {
+  class?: string;
+  densidad?: 'baja' | 'media';
+}
+const { class: clase = '', densidad = 'media' } = Astro.props;
+---
+
+<canvas
+  class:list={['pointer-events-none absolute inset-0 h-full w-full', clase]}
+  data-onda-particulas
+  data-densidad={densidad}
+  aria-hidden="true"></canvas>
+
+<script>
+  import { iniciarOndas } from '@/scripts/onda-particulas';
+  iniciarOndas();
+</script>

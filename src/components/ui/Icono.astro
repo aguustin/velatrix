@@ -1,0 +1,23 @@
+---
+// Importa todo el módulo para resolver también los alias de Lucide (p. ej. circle-alert).
+import * as lucide from '@lucide/astro';
+
+interface Props {
+  nombre: string;
+  class?: string;
+  tamano?: number;
+  trazo?: number;
+}
+const { nombre, class: clase = '', tamano = 24, trazo = 1.75 } = Astro.props;
+
+const pascal = nombre
+  .split('-')
+  .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+  .join('');
+const Componente = (lucide as Record<string, any>)[pascal];
+if (!Componente) {
+  throw new Error(`Ícono Lucide inexistente: "${nombre}". Ver https://lucide.dev/icons`);
+}
+---
+
+<Componente size={tamano} stroke-width={trazo} class={clase} aria-hidden="true" />

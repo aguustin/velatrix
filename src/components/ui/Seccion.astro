@@ -1,0 +1,24 @@
+---
+interface Props {
+  id?: string;
+  class?: string;
+  borde?: boolean;
+  espaciado?: 'normal' | 'compacto';
+}
+const { id, class: clase = '', borde = true, espaciado = 'normal' } = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={[
+    'relative',
+    borde && 'border-t border-line',
+    espaciado === 'normal' ? 'py-20 sm:py-28 lg:py-32' : 'py-14 sm:py-20',
+    clase,
+  ]}
+>
+  <slot name="fondo" />
+  <div class="contenedor relative">
+    <slot />
+  </div>
+</section>

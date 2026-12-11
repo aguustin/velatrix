@@ -1,0 +1,242 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CurvaLuz from '@/components/brand/CurvaLuz.astro';
+import AccionesProducto from '@/components/productos/AccionesProducto.astro';
+import EstadoBadge from '@/components/productos/EstadoBadge.astro';
+import TablaPrecios from '@/components/productos/TablaPrecios.astro';
+import Seccion from '@/components/ui/Seccion.astro';
+import EncabezadoSeccion from '@/components/ui/EncabezadoSeccion.astro';
+import Icono from '@/components/ui/Icono.astro';
+import Isotipo from '@/components/brand/Isotipo.astro';
+import { ruta, t } from '@/i18n';
+import { getProductosPublicos, type Producto } from '@/lib/productos/consultas';
+import { REGLAS_ESTADO } from '@/lib/productos/estados';
+import { jsonldProducto } from '@/lib/seo/jsonld';
+
+// Solo productos públicos: los ocultos (y los borradores en producción) no tienen URL.
+export const getStaticPaths = (async () => {
+  const productos = await getProductosPublicos('es');
+  return productos.map((producto) => ({ params: { slug: producto.slug }, props: { producto } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  producto: Producto;
+}
+const { producto: p } = Astro.props;
+const tx = t('es');
+const { Content } = await render(p.entrada);
+const tieneSolucion = !!p.entrada.body?.trim();
+const muestraPrecios = REGLAS_ESTADO[p.estado].permitePrecios && p.planes.length > 0;
+const urlCanonica = new URL(ruta('producto', { slug: p.slug }), Astro.site).toString();
+---
+
+<BaseLayout
+  titulo={p.seo?.titulo ?? p.nombre}
+  descripcion={p.seo?.descripcion ?? p.descripcion}
+  borrador={p.borrador}
+  jsonld={[jsonldProducto(p, urlCanonica)]}
+>
+  <div style={p.acento ? `--acento-producto:${p.acento}` : undefined} data-producto={p.slug} data-estado={p.estado}>
+    <!-- Hero del producto -->
+    <section class="relative isolate overflow-hidden pt-36 pb-16 sm:pt-44 sm:pb-24">
+      <div class="absolute inset-0 -z-10" aria-hidden="true">
+        <div class="grilla-fondo absolute inset-0 opacity-50"></div>
+        <CurvaLuz esquina="superior-derecha" class="opacity-60" />
+        <div class="absolute top-20 left-1/2 h-96 w-[50rem] -translate-x-1/2 rounded-full bg-(--acento-producto)/10 blur-[120px]"></div>
+      </div>
+      <div class="contenedor">
+        <nav aria-label="Ruta de navegación" class="mb-10">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-subtle">
+            <li class="flex items-center gap-2"><a href={ruta('inicio')} class="hover:text-ink">Inicio</a><Icono nombre="chevron-right" tamano={14} /></li>
+            <li class="flex items-center gap-2"><a href={ruta('productos')} class="hover:text-ink">Productos</a><Icono nombre="chevron-right" tamano={14} /></li>
+            <li class="text-muted" aria-current="page">{p.nombre}</li>
+          </ol>
+        </nav>
+
+        <div class="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <div class="flex flex-wrap items-center gap-4">
+              {p.logo && <Image src={p.logo} alt="" width={56} height={56} class="size-14 rounded-xl" loading="eager" />}
+              <EstadoBadge estado={p.estado} />
+            </div>
+            <h1 class="mt-7 font-display text-4xl leading-[1.05] font-medium tracking-[-0.03em] text-ink sm:text-5xl lg:text-6xl">
+              {p.nombre}
+            </h1>
+            <p class="mt-5 text-xl text-ink/90">{p.tagline}</p>
+            <p class="mt-4 max-w-xl text-muted">{p.descripcion}</p>
+            <AccionesProducto producto={p} class="mt-10" />
+            <p class="mt-8 inline-flex items-center gap-2 text-xs tracking-[0.2em] text-subtle uppercase">
+              <Isotipo class="h-3.5 w-auto" />
+              {tx.productos.porVelatrix}
+            </p>
+          </div>
+          {
+            p.capturas[0] && (
+              <div class="relative">
+                <div class="absolute -inset-6 rounded-[28px] bg-(--acento-producto)/10 blur-3xl" aria-hidden="true" />
+                <div class="relative overflow-hidden rounded-(--radius-card) border border-line-strong bg-surface shadow-2xl shadow-black/60">
+                  <Image
+                    src={p.capturas[0].src}
+                    alt={p.capturas[0].alt}
+                    widths={[600, 900, 1200]}
+                    sizes="(min-width: 1024px) 45vw, 100vw"
+                    loading="eager"
+                    class="h-auto w-full"
+                  />
+                </div>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Problema -->
+    <Seccion id="problema">
+      <div class="grid gap-14 lg:grid-cols-2 lg:gap-20">
+        <EncabezadoSeccion eyebrow={tx.productos.problema} titulo={p.problema.titulo} bajada={p.problema.texto} />
+        {
+          p.problema.puntos.length > 0 && (
+            <ul class="space-y-px self-center overflow-hidden rounded-(--radius-card) border border-line bg-line" data-revelar>
+              {p.problema.puntos.map((punto) => (
+                <li class="flex gap-4 bg-fondo p-6">
+                  <Icono nombre="circle-alert" tamano={20} class="mt-0.5 shrink-0 text-(--acento-producto)" />
+                  <span class="text-ink/90">{punto}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </Seccion>
+
+    <!-- Solución -->
+    {
+      tieneSolucion && (
+        <Seccion id="solucion">
+          <div class="max-w-3xl" data-revelar>
+            <p class="eyebrow mb-4">{tx.productos.solucion}</p>
+            <div class="prosa text-lg [&_p]:text-lg">
+              <Content />
+            </div>
+          </div>
+        </Seccion>
+      )
+    }
+
+    <!-- Funcionalidades -->
+    {
+      p.funcionalidades.length > 0 && (
+        <Seccion id="funcionalidades">
+          <EncabezadoSeccion eyebrow={tx.productos.funcionalidades} titulo="Todo lo que necesitás, en un solo lugar" />
+          <ul class="mt-14 grid gap-px overflow-hidden rounded-(--radius-card) border border-line bg-line sm:grid-cols-2 lg:grid-cols-4" data-revelar>
+            {p.funcionalidades.map((f) => (
+              <li class="bg-fondo p-7">
+                <Icono nombre={f.icono} tamano={28} trazo={1.5} class="text-(--acento-producto)" />
+                <h3 class="mt-6 font-display text-lg font-medium text-ink">{f.titulo}</h3>
+                <p class="mt-2 text-sm text-muted">{f.texto}</p>
+              </li>
+            ))}
+          </ul>
+        </Seccion>
+      )
+    }
+
+    <!-- Capturas -->
+    {
+      p.capturas.length > 0 && (
+        <Seccion id="capturas">
+          <EncabezadoSeccion eyebrow={tx.productos.capturas} titulo={`Conocé ${p.nombre} por dentro`} />
+          <div class:list={['mt-14 grid gap-6', p.capturas.length > 1 && 'md:grid-cols-2']}>
+            {p.capturas.map((c, i) => (
+              <figure
+                class:list={['overflow-hidden rounded-(--radius-card) border border-line-strong bg-surface', i === 0 && p.capturas.length > 2 && 'md:col-span-2']}
+                data-revelar
+              >
+                <a href={c.src.src} target="_blank" rel="noopener" class="block" aria-label={`Ampliar: ${c.alt}`}>
+                  <Image src={c.src} alt={c.alt} widths={[600, 1000, 1400]} sizes="(min-width: 768px) 60vw, 100vw" class="h-auto w-full" />
+                </a>
+                <figcaption class="border-t border-line px-5 py-3 text-sm text-muted">{c.alt}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </Seccion>
+      )
+    }
+
+    <!-- Público -->
+    {
+      p.publico.length > 0 && (
+        <Seccion id="publico">
+          <div class="grid gap-14 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+            <EncabezadoSeccion eyebrow={tx.productos.publico} titulo={`Pensado para quienes necesitan resultados`} />
+            <ul class="grid gap-5 sm:grid-cols-2">
+              {p.publico.map((item, i) => (
+                <li class="rounded-(--radius-card) border border-line bg-surface/30 p-6" data-revelar style={`--retraso:${(i % 2) * 80}ms`}>
+                  <Icono nombre="user-check" tamano={22} class="text-(--acento-producto)" />
+                  <h3 class="mt-4 font-display text-lg font-medium text-ink">{item.titulo}</h3>
+                  <p class="mt-2 text-sm text-muted">{item.texto}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Seccion>
+      )
+    }
+
+    <!-- Planes (solo si el estado lo permite) -->
+    {
+      muestraPrecios && (
+        <Seccion id="planes">
+          <EncabezadoSeccion eyebrow={tx.productos.planes} titulo="Elegí el plan que mejor se adapta" alineacion="centro" class="mb-14" />
+          <TablaPrecios producto={p} />
+        </Seccion>
+      )
+    }
+
+    <!-- FAQ -->
+    {
+      p.faq.length > 0 && (
+        <Seccion id="faq">
+          <div class="grid gap-14 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+            <EncabezadoSeccion eyebrow={tx.productos.faq} titulo="Preguntas frecuentes" />
+            <div class="divide-y divide-line border-y border-line">
+              {p.faq.map((f) => (
+                <details class="group py-5">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-lg text-ink [&::-webkit-details-marker]:hidden">
+                    {f.pregunta}
+                    <Icono nombre="plus" tamano={20} class="shrink-0 text-(--acento-producto) transition-transform duration-300 group-open:rotate-45" />
+                  </summary>
+                  <p class="mt-4 pr-10 text-muted">{f.respuesta}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </Seccion>
+      )
+    }
+
+    <!-- CTA final del producto -->
+    <section class="py-20 sm:py-28">
+      <div class="contenedor">
+        <div class="relative isolate overflow-hidden rounded-[20px] border border-line-strong bg-surface/50 px-6 py-16 text-center sm:px-14 sm:py-20" data-revelar>
+          <div class="absolute inset-0 -z-10" aria-hidden="true">
+            <CurvaLuz esquina="inferior-derecha" class="opacity-60" />
+          </div>
+          <h2 class="mx-auto max-w-2xl font-display text-3xl font-medium text-ink sm:text-4xl">
+            {p.estado === 'en-desarrollo' ? `${p.nombre} está en desarrollo` : `Conocé ${p.nombre} en acción`}
+          </h2>
+          <p class="mx-auto mt-5 max-w-xl text-muted">
+            {p.estado === 'en-desarrollo'
+              ? 'Sumate a la lista de espera y te avisamos cuando esté disponible.'
+              : 'Contanos sobre tu organización y te mostramos cómo puede ayudarte.'}
+          </p>
+          <AccionesProducto producto={p} class="mt-10 justify-center" />
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

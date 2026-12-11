@@ -1,0 +1,52 @@
+---
+import Icono from './Icono.astro';
+
+interface Props {
+  href?: string;
+  variante?: 'primario' | 'secundario' | 'texto';
+  tamano?: 'md' | 'lg';
+  icono?: string;
+  externo?: boolean;
+  type?: 'button' | 'submit';
+  class?: string;
+  [attr: string]: unknown;
+}
+const {
+  href,
+  variante = 'primario',
+  tamano = 'md',
+  icono,
+  externo = false,
+  type = 'button',
+  class: clase = '',
+  ...resto
+} = Astro.props;
+
+const base =
+  'group/boton inline-flex items-center justify-center gap-2 rounded-(--radius-btn) font-medium whitespace-nowrap transition-all duration-300 ease-(--ease-soft) disabled:pointer-events-none disabled:opacity-60';
+const variantes = {
+  primario:
+    'bg-accent text-fondo hover:shadow-[0_0_32px_-4px_rgb(0_230_118/0.55)] hover:-translate-y-px active:translate-y-0',
+  secundario: 'border border-line-strong text-ink hover:border-accent/70 hover:bg-accent/5',
+  texto: 'text-accent hover:text-accent-2 px-0!',
+};
+const tamanos = { md: 'h-11 px-5 text-sm', lg: 'h-13 px-7 text-[0.95rem]' };
+const clases = [base, variantes[variante], tamanos[tamano], clase];
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  class:list={clases}
+  href={href}
+  type={href ? undefined : type}
+  target={href && externo ? '_blank' : undefined}
+  rel={href && externo ? 'noopener noreferrer' : undefined}
+  {...resto}
+>
+  <slot />
+  {
+    icono && (
+      <Icono nombre={icono} tamano={18} class="transition-transform duration-300 group-hover/boton:translate-x-0.5" />
+    )
+  }
+</Tag>

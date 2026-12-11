@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import Icono from '@/components/ui/Icono.astro';
+import EstadoBadge from './EstadoBadge.astro';
+import { ruta, t } from '@/i18n';
+import type { Producto } from '@/lib/productos/consultas';
+
+interface Props {
+  producto: Producto;
+  variante?: 'grande' | 'normal' | 'compacta';
+}
+const { producto: p, variante = 'normal' } = Astro.props;
+const tx = t('es');
+const captura = variante !== 'compacta' ? p.capturas[0] : undefined;
+const href = ruta('producto', { slug: p.slug });
+---
+
+<article
+  class:list={[
+    'borde-luz group relative flex h-full flex-col overflow-hidden rounded-(--radius-card) border border-line bg-surface/40 transition-colors duration-300 hover:bg-surface/70',
+  ]}
+  style={p.acento ? `--acento-producto:${p.acento}` : undefined}
+  data-revelar
+>
+  {
+    captura && (
+      <div class:list={['relative overflow-hidden border-b border-line bg-fondo', variante === 'grande' ? 'aspect-[16/9]' : 'aspect-[16/10]']}>
+        <Image
+          src={captura.src}
+          alt={captura.alt}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          class="h-full w-full object-cover object-top opacity-90 transition-transform duration-700 ease-(--ease-soft) group-hover:scale-[1.02]"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-fondo/80 via-transparent to-transparent" aria-hidden="true" />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col p-6 sm:p-7">
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex items-center gap-3">
+        {p.logo && <Image src={p.logo} alt="" width={40} height={40} class="size-10 rounded-lg" />}
+        <h3 class="font-display text-xl font-medium text-ink">
+          <a href={href} class="after:absolute after:inset-0 after:z-[2] focus-visible:outline-none">{p.nombre}</a>
+        </h3>
+      </div>
+      <EstadoBadge estado={p.estado} />
+    </div>
+    <p class="mt-4 text-sm text-muted">{p.tagline}</p>
+    <span class="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-(--acento-producto)">
+      {tx.productos.verProducto}
+      <Icono nombre="arrow-right" tamano={16} class="transition-transform duration-300 group-hover:translate-x-1" />
+    </span>
+  </div>
+</article>

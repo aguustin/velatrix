@@ -1,0 +1,50 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CabeceraPagina from '@/components/layout/CabeceraPagina.astro';
+import CtaFinal from '@/components/secciones/CtaFinal.astro';
+import Seccion from '@/components/ui/Seccion.astro';
+import { ruta } from '@/i18n';
+import { getCasos, type Caso } from '@/lib/contenido/consultas';
+
+// Solo existen páginas para casos reales, publicados y con autorización del cliente.
+export const getStaticPaths = (async () => {
+  const casos = await getCasos('es');
+  return casos.map((caso) => ({ params: { slug: caso.slug }, props: { caso } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  caso: Caso;
+}
+const { caso: c } = Astro.props;
+const { Content } = await render(c.entrada);
+const bloques = [
+  { titulo: 'El desafío', texto: c.problema },
+  { titulo: 'La solución', texto: c.solucion },
+  { titulo: 'El resultado', texto: c.resultado },
+];
+---
+
+<BaseLayout titulo={c.titulo} descripcion={c.problema.slice(0, 155)} borrador={c.borrador}>
+  <CabeceraPagina
+    eyebrow={c.sector ?? 'Caso de éxito'}
+    titulo={c.titulo}
+    bajada={c.cliente}
+    migas={[{ texto: 'Inicio', href: ruta('inicio') }]}
+  />
+  <Seccion>
+    <div class="grid gap-6 md:grid-cols-3">
+      {
+        bloques.map((b) => (
+          <div class="rounded-(--radius-card) border border-line bg-surface/30 p-7" data-revelar>
+            <p class="eyebrow">{b.titulo}</p>
+            <p class="mt-4 text-muted">{b.texto}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="prosa mt-14 max-w-3xl"><Content /></div>
+  </Seccion>
+  <CtaFinal />
+</BaseLayout>
